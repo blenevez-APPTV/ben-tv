@@ -29,6 +29,8 @@
     8% { color:#fff; text-shadow:0 0 8px #ff4fa3, 0 0 18px #7b5cff, 0 0 30px #3fa9ff; } 16% { color:#e9e4ff; text-shadow:0 0 6px #7b5cff; } }
   #lang { margin-inline-start:18px; padding:6px 8px; border-radius:10px; border:1px solid rgba(255,255,255,.18); background:var(--panel); color:var(--text); font:inherit; font-size:.9em; cursor:pointer; max-width:9em; }
   header nav { margin-inline-start:auto; }
+  nav a.nav-don { white-space:nowrap; color:#fff; font-weight:700; padding:7px 16px; border-radius:999px; background:linear-gradient(135deg,#6a12f7,#e816ed); box-shadow:0 0 18px rgba(232,22,237,.35); animation:none; }
+  nav a.nav-don:hover { text-shadow:none; filter:brightness(1.15); }
   nav a:hover { color:#fff; text-shadow:0 0 8px #ff4fa3, 0 0 18px #7b5cff; animation:none; }
 
   /* Badges magasins (style officiel : noir, contour gris, logo à gauche) */
@@ -170,12 +172,19 @@
     border:1px solid rgba(255,255,255,.18); transition:transform .25s ease-out; animation:flotte 6s ease-in-out infinite; }
   .etiq:nth-child(2n) { animation-delay:-3s; }
   @keyframes flotte { 50% { translate:0 -12px; } }
+  .don .card { max-width:560px; margin:0 auto; text-align:center; }
+  .don .card p { margin:0 0 16px; }
+  .don .bouton { display:inline-block; padding:14px 28px; border-radius:999px; font-weight:700; color:#fff; text-decoration:none;
+    background:linear-gradient(135deg,#6a12f7,#e816ed); box-shadow:0 0 24px rgba(232,22,237,.35); }
+  .don .qr { display:block; width:180px; height:180px; margin:20px auto 6px; border-radius:14px; image-rendering:pixelated; }
+  .don small { color:var(--muted); }
   footer { color:var(--muted); font-size:.9em; text-align:center; padding:32px 0 48px; border-top:1px solid #1d1d36; }
 
   @media (max-width:860px) {
     .hero .wrap { grid-template-columns:1fr; }
     .hero { padding-top:100px; text-align:center; } .hero p { margin-left:auto; margin-right:auto; } .hero .badges { justify-content:center; }
     .stage { height:520px; } .pivot { width:180px; height:391px; left:-90px; top:-195px; } .mini { width:88px; margin:-96px 0 0 -44px; border-radius:12px; }
+    nav a.nav-don { padding:5px 11px; }
     nav a:first-child { display:none; } nav a { margin-inline-start:10px; font-size:.85em; } .brand { white-space:nowrap; } .brand img { width:56px; height:56px; } header .wrap { height:70px; }
     /* Téléphone : texte, onglets puis écrans juste dessous (on voit le texte changer en touchant un onglet), boutons à la fin. */
     .hero { padding:128px 0 34px; min-height:0; }
@@ -192,7 +201,15 @@
     .mini { width:70px; margin:-76px 0 0 -35px; border-radius:10px; }
     .showcase { position:relative; z-index:1; } .hero .badges { position:relative; z-index:5; }
   }
-  @media (max-width:400px) { nav a { margin-inline-start:8px; font-size:.78em; } .brand img { width:48px; height:48px; } }
+  /* Téléphone : logo + langue en haut, bouton de don et liens sur une 2e ligne. */
+  @media (max-width:560px) {
+    header .wrap { height:auto; flex-wrap:wrap; padding-top:6px; padding-bottom:8px; }
+    header nav { order:3; width:100%; margin:4px 0 0; display:flex; align-items:center; justify-content:center; }
+    nav a { margin-inline-start:12px; }
+    nav a.nav-don { margin-inline-start:0; font-size:.8em; padding:6px 14px; display:inline-block; white-space:normal; max-width:125px; text-align:center; line-height:1.15; border-radius:16px; }
+    .hero { padding-top:150px; }
+  }
+  @media (max-width:400px) { nav a.nav-don { padding:5px 10px; margin-inline-start:0; } nav a { margin-inline-start:8px; font-size:.78em; } .brand img { width:48px; height:48px; } }
   @media (prefers-reduced-motion:reduce) {
     .mini, .orb, .icon, .hero .anim, .fond-cols .col, #fonctions .card, .hero .badge::before, nav a { animation:none; } .card3d { transition:none; } .reveal { opacity:1; transform:none; }
   }
@@ -209,7 +226,7 @@
 <header>
   <div class="wrap">
     <a class="brand" href="#" aria-label="Ben TV"><img src="img/logo.png" alt="Ben TV"></a>
-    <nav><a href="#fonctions" data-t="nav1">Fonctions</a><a href="https://apps.apple.com/us/app/ben-tv/id6834144206" data-goatcounter-click="telechargement-apple">Apple</a><a href="https://go.aftvnews.com/1960385" data-goatcounter-click="telechargement-android">Android</a><a href="https://www.dropbox.com/scl/fi/fwsq0okd6bqlzklbcfebw/Ben-TV-Setup.exe?rlkey=4qy8rkld8zl36kuprn8g1kz1v&amp;dl=1" data-goatcounter-click="telechargement-pc">PC</a><a href="#assistance" data-t="nav2">Assistance</a></nav>
+    <nav><a href="#fonctions" data-t="nav1">Fonctions</a><a class="nav-don" href="#don" data-t="donB">Faire un don au développeur</a><a href="https://apps.apple.com/us/app/ben-tv/id6834144206" data-goatcounter-click="telechargement-apple">Apple</a><a href="https://go.aftvnews.com/1960385" data-goatcounter-click="telechargement-android">Android</a><a href="https://www.dropbox.com/scl/fi/fwsq0okd6bqlzklbcfebw/Ben-TV-Setup.exe?rlkey=4qy8rkld8zl36kuprn8g1kz1v&amp;dl=1" data-goatcounter-click="telechargement-pc">PC</a><a href="#assistance" data-t="nav2">Assistance</a></nav>
     <select id="lang" aria-label="Langue / Language"></select>
   </div>
 </header>
@@ -274,7 +291,7 @@
       <div class="card reveal"><div class="ico">⬇️</div><h3 data-t="c4h">Hors ligne</h3><p data-t="c4p">Téléchargez films et épisodes pour les regarder sans connexion (iPhone, iPad, Android).</p></div>
       <div class="card reveal"><div class="ico">👨‍👩‍👧</div><h3 data-t="c5h">Profils et code parental</h3><p data-t="c5p">Un profil par personne, catégories verrouillées par code.</p></div>
       <div class="card reveal"><div class="ico">🎨</div><h3 data-t="c6h">20 thèmes</h3><p data-t="c6p">Dont 2 thèmes clairs et « Mon thème » : choisissez votre propre couleur.</p></div>
-      <div class="card reveal"><div class="ico">🌍</div><h3 data-t="c7h">10 langues</h3><p data-t="c7p">Français, anglais, arabe, espagnol, allemand, italien, portugais, turc, néerlandais, polonais.</p></div>
+      <div class="card reveal"><div class="ico">🌍</div><h3 data-t="c7h">11 langues</h3><p data-t="c7p">Français, anglais, arabe, espagnol, allemand, italien, portugais, turc, néerlandais, polonais, russe.</p></div>
       <div class="card reveal"><div class="ico">🖼️</div><h3 data-t="c8h">Image dans l'image</h3><p data-t="c8p">Continuez à regarder en petite fenêtre sur iPhone et iPad.</p></div>
       <div class="card reveal"><div class="ico">🔒</div><h3 data-t="c9h">Aucune donnée collectée</h3><p data-t="c9p">Pas de compte, pas de publicité, pas de pistage. Tout reste sur votre appareil.</p></div>
       <div class="card reveal"><div class="ico">🔲</div><h3 data-t="c10h">Multi-écran</h3><p data-t="c10p">Jusqu'à 4 chaînes en direct à la fois, en 3 dispositions.</p></div>
@@ -339,6 +356,18 @@
   </div>
 </section>
 
+<section id="don" class="faq don">
+  <div class="wrap">
+    <h2 class="title reveal" data-t="donTitle">Soutenir le développeur</h2>
+    <div class="card reveal">
+      <p data-t="donP">Ben TV est gratuit et sans publicité. Si l'appli vous plaît, vous pouvez soutenir son développement par un petit don.</p>
+      <a class="bouton" href="https://revolut.me/benjami1pj" target="_blank" rel="noopener" data-goatcounter-click="don-revolut" data-t="donB">Faire un don au développeur</a>
+      <img class="qr" src="img/don-qr.png" alt="QR code Revolut : revolut.me/benjami1pj" width="180" height="180">
+      <small data-t="donQr">Ou scannez ce code avec votre téléphone (Revolut, pas besoin d'être client).</small>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <p data-t="f1">Ben TV ne fournit aucune chaîne, aucun film ni aucun abonnement : il lit uniquement les playlists dont vous avez les droits d'utilisation. Ben TV n'est affilié à aucun fournisseur de contenu.</p>
@@ -365,7 +394,7 @@
     reprendre: ['Reprenez là', 'où vous en étiez.', "Barre de progression, épisode suivant, « ✓ Vu » : Ben TV se souvient pour vous."],
     suggere: ["Pas d'idée", 'ce soir ?', "« Suggère-moi » choisit pour vous selon votre envie et avec qui vous regardez."],
     themes: ['Votre TV,', 'vos couleurs.', "20 thèmes, dont 2 clairs, et « Mon thème » pour choisir votre propre couleur. Accueil à la carte."],
-    langues: ['Votre TV parle', 'votre langue.', "10 langues, arabe compris : Ben TV suit la langue de votre appareil, ou choisissez-la dans Paramètres."],
+    langues: ['Votre TV parle', 'votre langue.', "11 langues, arabe compris : Ben TV suit la langue de votre appareil, ou choisissez-la dans Paramètres."],
     telech: ['Emportez vos films', 'partout.', "Téléchargez films et épisodes pour les regarder sans connexion, en voyage ou dans le train."],
     multi: ['Plusieurs chaînes', 'à la fois.', "Jusqu'à 4 chaînes en même temps : côte à côte, en grille ou une grande et trois petites. Le son suit la case choisie."],
     filtre: ['Vos chaînes', 'dans votre langue.', "Une touche pour ne garder que les catégories en français, en anglais ou dans votre langue, dans le direct, les films et les séries."],
@@ -443,7 +472,7 @@
     if (!calme) requestAnimationFrame(nuage); })();
 
   // Langues : les 10 de l'appli. Par défaut ?lang=xx, puis le dernier choix, puis la langue de l'appareil, sinon le français.
-  const LANGS = { fr:'Français', en:'English', ar:'العربية', es:'Español', de:'Deutsch', it:'Italiano', pt:'Português', tr:'Türkçe', nl:'Nederlands', pl:'Polski' };
+  const LANGS = { fr:'Français', en:'English', ar:'العربية', es:'Español', de:'Deutsch', it:'Italiano', pt:'Português', tr:'Türkçe', nl:'Nederlands', pl:'Polski', ru:'Русский' };
   const DEMO = '<code>https://blenevez-apptv.github.io/ben-tv/demo.m3u</code>', MAIL = '<a href="mailto:bentv.assistance@gmail.com">bentv.assistance@gmail.com</a>';
   const hint = document.getElementById('hint'), desc = document.querySelector('meta[name=description]'), sel = document.getElementById('lang');
   const FR = { docTitle:document.title, docDesc:desc.content, hint:hint.textContent, hintTouch:'Touchez un onglet ou un écran pour le découvrir.', hero:textes };
