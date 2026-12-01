@@ -83,9 +83,9 @@
   .tab svg { width:17px; height:17px; flex:none; }
   .tab:hover, .tab.on { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; transform:translateY(-2px); box-shadow:0 8px 24px rgba(123,92,255,.45); }
   .hint { color:var(--muted); font-size:.85em; margin:-14px 0 26px; opacity:.8; }
-  .hero .anim { animation:monte 1s cubic-bezier(.2,.7,.2,1) both; }
+  .hero .anim { animation:entreeHero 1s cubic-bezier(.2,.7,.2,1) both; }
   .hero .anim:nth-child(2) { animation-delay:.12s; } .hero .anim:nth-child(3) { animation-delay:.24s; }
-  @keyframes monte { from { opacity:0; transform:translateY(40px); } }
+  @keyframes entreeHero { from { opacity:0; transform:translateY(40px); } }   /* pas « monte » : déjà pris par les colonnes du fond */
 
   section { padding:70px 0; }
   .title { font-size:clamp(1.8em,4vw,2.8em); text-align:center; margin:0 0 36px; letter-spacing:-.02em; line-height:1.1; }
@@ -377,7 +377,7 @@
   </div>
 </footer>
 
-<script src="i18n.js?v=20261202"></script>
+<script src="i18n.js?v=20261202b"></script>
 <script>
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
