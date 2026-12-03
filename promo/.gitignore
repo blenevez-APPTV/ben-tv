@@ -3,3 +3,4 @@ out/*.jpg
 out/frames
 .cache
 out/render.log
+.voices
