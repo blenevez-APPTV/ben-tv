@@ -4,7 +4,10 @@
  * and are rendered to public/audio/soundtrack.wav by scripts/make_audio.py.
  */
 export const FPS = 60;
-export const DURATION = 1260;
+/** Global pacing: the choreography below is authored on a 1440-frame grid and played at SPEED. */
+export const SPEED = 0.8;
+export const DESIGN_END = 1440;
+export const DURATION = Math.round(DESIGN_END / SPEED); // 1800 frames = 30 s
 export const W = 1080;
 export const H = 1920;
 
@@ -38,17 +41,16 @@ export const T = {
   // 05 — Personnalisation
   homeIn: 860,
   tiltStart: 900,
-  accent1: 930,
-  accent2: 962,
-  accent3: 994,
-  accent4: 1024,
+  stripIn: 930,
+  // theme selections land on these frames: Océan, Violet, Rouge cinéma, Noir et or, Bleu nuit
+  themes: [958, 996, 1034, 1072, 1110],
   // 06 — Reveal
-  shrink: 1040,
-  devicesLock: 1122,
-  logoReveal: 1124,
-  tagline: 1146,
-  badge: 1166,
-  fadeOut: 1228,
+  shrink: 1150,
+  devicesLock: 1232,
+  logoReveal: 1234,
+  tagline: 1256,
+  badge: 1276,
+  fadeOut: 1408,
 };
 
 export const ACCENTS = {

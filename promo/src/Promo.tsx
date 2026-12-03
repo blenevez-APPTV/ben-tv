@@ -1,8 +1,9 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, Easing, Img, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
 import {ASSETS} from './assets';
-import {ACCENTS, H, T, W} from './timeline';
-import {Rect, clamp, colorTrack, easeIn, easeInOut, easeOut, lerp, lerpRect, prog, rectTrack, rgba, track, tw} from './lib/anim';
+import {DESIGN_END, H, SPEED, T, W} from './timeline';
+import {BLEU_NUIT, THEMES, Theme, mixTheme} from './themes';
+import {Rect, clamp, easeIn, easeInOut, easeOut, lerp, lerpRect, mixColor, prog, rectTrack, rgba, track, tw} from './lib/anim';
 import {Feed, FeedKind, FEED_LABEL, NatureFeed} from './components/Feeds';
 import {PosterArt, PosterArtKind, PosterTitle} from './components/Posters';
 import {DISPLAY, HOME, HomeScreen, Icon, LivePill, PhoneBezel, PhoneGlass, PlayerOverlay, ResumeThumb, ScreenDevice, StoreBadge, TabBar} from './components/UI';
@@ -532,7 +533,7 @@ const CarouselLayer: React.FC<{f: number}> = ({f}) => {
         })}
         {/* BEN TV tab bar — the same component that the home screen uses */}
         <div style={{position: 'absolute', left: HOX, top: HOY, width: HOME.w, height: HOME.h, transform: `scale(${HS0})`, transformOrigin: '0 0', opacity: tabA}}>
-          <TabBar sel={tabSel} accent={ACCENTS.blue} />
+          <TabBar sel={tabSel} accent={BLEU_NUIT.accent} />
         </div>
       </div>
     </AbsoluteFill>
@@ -540,52 +541,152 @@ const CarouselLayer: React.FC<{f: number}> = ({f}) => {
 };
 
 /* ============================================== 05 PERSONNALISATION → 06 PRODUCT REVEAL */
-const ACCENT_KEYS: [number, string][] = [
-  [T.homeIn, ACCENTS.blue],
-  [T.accent1, ACCENTS.blue],
-  [T.accent1 + 16, ACCENTS.violet],
-  [T.accent2, ACCENTS.violet],
-  [T.accent2 + 16, ACCENTS.cinema],
-  [T.accent3, ACCENTS.cinema],
-  [T.accent3 + 16, ACCENTS.gold],
-  [T.accent4, ACCENTS.gold],
-  [T.accent4 + 16, ACCENTS.bentv],
-];
-const SWATCHES = [ACCENTS.blue, ACCENTS.violet, ACCENTS.cinema, ACCENTS.gold, ACCENTS.bentv];
+// Theme selections: index in THEMES for each landing frame (Océan, Violet, Rouge cinéma, Noir et or, Bleu nuit).
+const PICKS = [0, 1, 3, 5, 7];
+const themeAt = (f: number): Theme => {
+  const keys: [number, Theme][] = [[T.themes[0] - 14, BLEU_NUIT]];
+  T.themes.forEach((fr, i) => {
+    keys.push([fr + 4, THEMES[PICKS[i]]]);
+    if (i < T.themes.length - 1) keys.push([T.themes[i + 1] - 14, THEMES[PICKS[i]]]);
+  });
+  if (f <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (f <= keys[i + 1][0]) return mixTheme(keys[i][1], keys[i + 1][1], prog(f, keys[i][0], keys[i + 1][0], easeInOut));
+  }
+  return keys[keys.length - 1][1];
+};
+/** Position of the strip (fractional index of the centred card). */
+const stripPos = (f: number) => {
+  const keys: [number, number][] = [[T.stripIn, -2.6], [T.themes[0], PICKS[0]]];
+  T.themes.slice(1).forEach((fr, i) => {
+    keys.push([T.themes[i] + 12, PICKS[i]]);
+    keys.push([fr, PICKS[i + 1]]);
+  });
+  return track(f, keys, carouselEase);
+};
+
+const ThemeCard: React.FC<{th: Theme; sel: number; check: number}> = ({th, sel, check}) => (
+  <div style={{position: 'absolute', inset: 0}}>
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        borderRadius: 30,
+        background: `linear-gradient(160deg, ${th.bgTop}, ${th.bgBot})`,
+        border: `2px solid rgba(255,255,255,${0.1 + 0.05 * sel})`,
+        boxShadow: `0 30px 70px rgba(0,0,0,0.6), 0 0 ${60 * sel}px ${rgba(th.accent, 0.55 * sel)}, inset 0 0 0 ${4 * sel}px ${rgba('#8fd3ff', sel)}`,
+      }}
+    />
+    {th.tiles.map((c, i) => (
+      <div
+        key={i}
+        style={{
+          position: 'absolute',
+          left: 22 + (i % 2) * 138,
+          top: 22 + Math.floor(i / 2) * 62,
+          width: 126,
+          height: 50,
+          borderRadius: 13,
+          background: `linear-gradient(135deg, ${c}, ${mixColor(c, '#000000', 0.2)})`,
+        }}
+      />
+    ))}
+    <div style={{position: 'absolute', left: 24, bottom: 20, fontFamily: DISPLAY, fontWeight: 800, fontSize: 27, color: '#fff', letterSpacing: '-0.01em', whiteSpace: 'nowrap'}}>{th.name}</div>
+    {check > 0 ? (
+      <div style={{position: 'absolute', right: -14, top: -14, width: 50, height: 50, borderRadius: 99, background: '#5ab8ff', display: 'grid', placeItems: 'center', transform: `scale(${check})`, boxShadow: '0 0 24px rgba(90,184,255,0.8)'}}>
+        <svg width="26" height="26" viewBox="0 0 24 24">
+          <path d="M5 12.5 L10 17 L19 7.5" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
+    ) : null}
+  </div>
+);
+
+/** The BEN TV "Thème" picker, floating in front of the phone. */
+const ThemeStrip: React.FC<{f: number}> = ({f}) => {
+  const a = prog(f, T.stripIn, T.stripIn + 40) * (1 - prog(f, T.shrink - 6, T.shrink + 26, easeIn));
+  if (a <= 0) return null;
+  const pos = stripPos(f);
+  const out = prog(f, T.shrink - 6, T.shrink + 26, easeIn);
+  const z = 220;
+  const step = 330;
+  const cy = 1622;
+  // which pick is "landed" (for the check badge)
+  let check = 0;
+  let landed = -1;
+  T.themes.forEach((fr, i) => {
+    const c = prog(f, fr - 2, fr + 14, Easing.bezier(0.34, 1.56, 0.64, 1));
+    const gone = i < T.themes.length - 1 ? prog(f, T.themes[i] + 12, T.themes[i] + 20) : 0;
+    if (f >= fr - 2 && (i === T.themes.length - 1 || f < T.themes[i] + 20)) {
+      check = c * (1 - gone);
+      landed = PICKS[i];
+    }
+  });
+  return (
+    <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformStyle: 'preserve-3d', transform: `translateZ(${z - out * 300}px) translateY(${out * 260}px) scale(${zc(z)})`, transformOrigin: `${CX}px ${cy}px`, opacity: a}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: cy - 175, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, fontFamily: DISPLAY, fontWeight: 700, fontSize: 24, letterSpacing: '0.32em', color: 'rgba(255,255,255,0.8)'}}>
+        <div style={{width: 60, height: 2, background: 'linear-gradient(90deg, transparent, #7b5cff)'}} />
+        20 THÈMES
+        <div style={{width: 60, height: 2, background: 'linear-gradient(90deg, #ff4fa3, transparent)'}} />
+      </div>
+      {THEMES.map((th, i) => {
+        const d = i - pos;
+        if (Math.abs(d) > 2.4) return null;
+        const sel = clamp(1 - Math.abs(d) / 0.5);
+        const sc = lerp(0.86, 1.06, sel);
+        return (
+          <div
+            key={th.name}
+            style={{
+              position: 'absolute',
+              left: CX + d * step - 150,
+              top: cy - 105,
+              width: 300,
+              height: 210,
+              transform: `translateZ(${-Math.abs(d) * 90}px) rotateY(${clamp(-d, -1.5, 1.5) * 10}deg) scale(${sc})`,
+              filter: `brightness(${lerp(0.55, 1, sel)})`,
+            }}
+          >
+            <ThemeCard th={th} sel={sel} check={i === landed ? check : 0} />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 const HomeLayer: React.FC<{f: number}> = ({f}) => {
   if (f < T.homeIn) return null;
-  const accent = colorTrack(f, ACCENT_KEYS);
+  const theme = themeAt(f);
+  const accent = theme.accent;
   const reveal = prog(f, T.homeIn + 6, 914, easeInOut);
   const bgA = prog(f, T.homeIn, 898, easeInOut);
   // home screen transform (center, scale, rotations)
-  const s = track(f, [[T.tiltStart, HS0], [T.shrink, 1.5], [T.devicesLock, 0.82]], easeInOut);
+  const s = track(f, [[T.tiltStart, HS0], [966, 1.2], [T.shrink, 1.13], [T.devicesLock, 0.82]], easeInOut);
   const cx = track(f, [[T.shrink, CX], [T.devicesLock, 392]], easeInOut);
-  const cy = track(f, [[T.tiltStart, CY], [T.shrink, 935], [T.devicesLock, 826]], easeInOut);
-  const ry = track(f, [[T.tiltStart, 0], [970, -13], [T.shrink, -9], [T.devicesLock, 17]], easeInOut);
-  const rx = track(f, [[T.tiltStart, 0], [970, 7], [T.shrink, 5], [T.devicesLock, 5]], easeInOut);
+  const cy = track(f, [[T.tiltStart, CY], [966, 1000], [T.shrink, 990], [T.devicesLock, 826]], easeInOut);
+  const ry = track(f, [[T.tiltStart, 0], [980, -10], [T.shrink, -5], [T.devicesLock, 17]], easeInOut);
+  const rx = track(f, [[T.tiltStart, 0], [980, 6], [T.shrink, 4], [T.devicesLock, 5]], easeInOut);
   const rz = track(f, [[T.shrink, 0], [T.devicesLock, -2.5]], easeInOut);
-  const bezel = prog(f, 1050, 1104, easeInOut);
-  // final camera truck for parallax
-  const truck = track(f, [[T.devicesLock - 20, 0], [T.fadeOut + 30, -46]], easeInOut);
-  const orbit = track(f, [[T.devicesLock - 20, 0], [T.fadeOut + 30, 3]], easeInOut);
-  const pad = prog(f, 1078, 1146);
-  const tv = prog(f, 1092, 1164);
+  const bezel = prog(f, T.shrink + 10, T.shrink + 64, easeInOut);
+  // final camera truck for parallax — keeps drifting during the long final hold
+  const truck = track(f, [[T.devicesLock - 20, 0], [DESIGN_END, -60]], easeInOut);
+  const orbit = track(f, [[T.devicesLock - 20, 0], [DESIGN_END, 3.5]], easeInOut);
+  const pad = prog(f, T.shrink + 38, T.shrink + 106);
+  const tv = prog(f, T.shrink + 52, T.shrink + 124);
   const textIn = (d: number) => prog(f, T.tiltStart + d, T.tiltStart + d + 44);
   const textOut = prog(f, T.shrink, T.shrink + 40, easeIn);
-  const selIdx = f < T.accent1 + 8 ? 0 : f < T.accent2 + 8 ? 1 : f < T.accent3 + 8 ? 2 : f < T.accent4 + 8 ? 3 : 4;
-  const swA = prog(f, 916, 950) * (1 - prog(f, T.shrink, T.shrink + 24));
   const envA = bgA * lerp(1, 0.6, prog(f, T.shrink, T.devicesLock));
   return (
     <AbsoluteFill style={{perspective: PERSP, perspectiveOrigin: `${CX}px ${CY}px`}}>
-      {/* environment light tinted by the accent */}
-      <div style={{position: 'absolute', inset: 0, opacity: envA, background: `radial-gradient(ellipse 62% 42% at ${(cx / W) * 100}% ${(cy / H) * 100}%, ${rgba(accent, 0.34)} 0%, ${rgba(accent, 0.1)} 45%, rgba(0,0,0,0) 75%)`}} />
-      <div style={{position: 'absolute', inset: 0, opacity: envA * 0.8, background: `radial-gradient(ellipse 60% 10% at 50% 96%, ${rgba(accent, 0.28)} 0%, rgba(0,0,0,0) 70%)`}} />
+      {/* environment light tinted by the theme accent */}
+      <div style={{position: 'absolute', inset: 0, opacity: envA, background: `radial-gradient(ellipse 62% 42% at ${(cx / W) * 100}% ${(cy / H) * 100}%, ${rgba(accent, 0.36)} 0%, ${rgba(accent, 0.1)} 45%, rgba(0,0,0,0) 75%)`}} />
+      <div style={{position: 'absolute', inset: 0, opacity: envA * 0.8, background: `radial-gradient(ellipse 60% 10% at 50% 96%, ${rgba(accent, 0.3)} 0%, rgba(0,0,0,0) 70%)`}} />
       <div style={{position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transformOrigin: `${CX}px ${CY}px`, transform: `translateX(${truck}px) rotateY(${orbit}deg)`}}>
         {f < T.shrink + 44 ? (
           <>
-            <BigLine text="À VOUS" size={250} y={214} z={140} inP={textIn(0)} outP={textOut} />
-            <BigLine text="DE CHOISIR." size={162} y={1770} z={-60} inP={textIn(12)} outP={textOut} color="#ececf4" />
+            <BigLine text="À VOUS" size={250} y={196} z={140} inP={textIn(0)} outP={textOut} />
+            <BigLine text="DE CHOISIR." size={150} y={372} z={-80} inP={textIn(12)} outP={textOut} color="#ececf4" />
           </>
         ) : null}
         {/* Apple TV (far) */}
@@ -613,26 +714,15 @@ const HomeLayer: React.FC<{f: number}> = ({f}) => {
           }}
         >
           <PhoneBezel w={HOME.w} h={HOME.h} t={bezel} />
-          <div style={{position: 'absolute', inset: 0, borderRadius: lerp(0, 56, Math.max(bezel, prog(f, T.homeIn, 900)) ), overflow: 'hidden', opacity: bgA, boxShadow: `0 40px 140px rgba(0,0,0,0.7), 0 0 120px ${rgba(accent, 0.25 * envA)}`}}>
-            <HomeScreen f={f} accent={accent} reveal={reveal} hideResume={f < 903} hideLive={f < 903} />
+          <div style={{position: 'absolute', inset: 0, borderRadius: lerp(0, 56, Math.max(bezel, prog(f, T.homeIn, 900))), overflow: 'hidden', opacity: bgA, boxShadow: `0 40px 140px rgba(0,0,0,0.7), 0 0 120px ${rgba(accent, 0.3 * envA)}`}}>
+            <HomeScreen f={f} theme={theme} reveal={reveal} hideResume={f < 903} hideLive={f < 903} />
           </div>
-          {/* resume thumbnails & live tile take over from the carousel posters */}
-          <PhoneGlass w={HOME.w} h={HOME.h} t={bezel} glare={prog(f, 1100, T.fadeOut)} />
+          <PhoneGlass w={HOME.w} h={HOME.h} t={bezel} glare={prog(f, T.shrink + 60, T.fadeOut)} />
           <div style={{position: 'absolute', left: 0, top: 0}}>
-            <EdgeTrace w={HOME.w + 26} h={HOME.h + 26} r={68} p={prog(f, 1092, 1170, easeInOut)} width={2.4} color={accent} />
+            <EdgeTrace w={HOME.w + 26} h={HOME.h + 26} r={68} p={prog(f, T.shrink + 52, T.shrink + 130, easeInOut)} width={2.4} color={accent} />
           </div>
         </div>
-        {/* theme swatches floating in front */}
-        {swA > 0 ? (
-          <div style={{position: 'absolute', left: 952, top: 720, transform: 'translateZ(180px)', opacity: swA}}>
-            {SWATCHES.map((c, i) => (
-              <div key={c} style={{position: 'absolute', left: 0, top: i * 104 + (1 - prog(f, 916 + i * 4, 950 + i * 4)) * 40, width: 64, height: 64}}>
-                <div style={{position: 'absolute', inset: 0, borderRadius: 99, background: `linear-gradient(135deg, ${c}, ${rgba(c, 0.55)})`, boxShadow: `0 0 30px ${rgba(c, 0.5)}`}} />
-                <div style={{position: 'absolute', inset: -10, borderRadius: 99, border: '3px solid #fff', opacity: i === selIdx ? 1 : 0, transform: `scale(${i === selIdx ? 1 : 0.7})`}} />
-              </div>
-            ))}
-          </div>
-        ) : null}
+        <ThemeStrip f={f} />
       </div>
     </AbsoluteFill>
   );
@@ -677,8 +767,9 @@ const EndCard: React.FC<{f: number}> = ({f}) => {
 
 /* ================================================================= MASTER */
 export const BenTVCinematicPromo: React.FC = () => {
-  const f = useCurrentFrame();
-  const fadeOut = prog(f, T.fadeOut, 1258, easeInOut);
+  // Global pacing: the choreography is authored on a DESIGN_END-frame grid and slowed by SPEED.
+  const f = useCurrentFrame() * SPEED;
+  const fadeOut = prog(f, T.fadeOut, DESIGN_END - 2, easeInOut);
   return (
     <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
       <FontLoader />

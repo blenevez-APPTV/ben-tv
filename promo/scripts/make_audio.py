@@ -7,8 +7,9 @@ SR = 48000
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 cfg = json.load(open(os.path.join(root, 'sound-events.json')))
-FPS = cfg['fps']
-N = int(cfg['duration_frames'] / FPS * SR)
+# events are on the design grid; the picture plays it at `speed`, so one design frame lasts 1/(fps*speed) s
+FPS = cfg['fps'] * cfg.get('speed', 1.0)
+N = int(round(cfg['design_frames'] / FPS * SR))
 dry = np.zeros((N, 2))
 wet_send = np.zeros((N, 2))
 rng = np.random.default_rng(7)
@@ -67,7 +68,7 @@ def drone(ev):
     sig += air
     fade = np.minimum(1, t / 2.5) * np.minimum(1, (t[-1] - t) / 1.2 + 1e-9)
     # swell towards the reveal
-    swell = 1 + 0.6 * np.exp(-((t - 18.7) ** 2) / 0.8)
+    swell = 1 + 0.6 * np.exp(-((t - ev.get('swell_at', 1124) / FPS + 0.4) ** 2) / 0.8)
     add(sig * fade * swell, ev['start'], ev['gain'], send=0.1)
 
 def whoosh(ev):
@@ -158,7 +159,7 @@ for ch in range(2):
     wet[:, ch] = w
 mix = dry + wet * 0.55
 # master fade (matches the picture fade to black)
-fade_start = t2s(1228)
+fade_start = t2s(cfg['fade_out'])
 fade = np.ones(N)
 fade[fade_start:] = np.cos(np.linspace(0, np.pi / 2, N - fade_start)) ** 2
 mix *= fade[:, None]

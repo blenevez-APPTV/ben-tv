@@ -5,6 +5,7 @@ import {mixColor, rgba} from '../lib/anim';
 import {Feed} from './Feeds';
 import {NatureFeed} from './Feeds';
 import {PosterArt} from './Posters';
+import {Theme} from '../themes';
 
 export const DISPLAY = 'BenDisplay';
 export const SERIF = 'BenSerif';
@@ -227,14 +228,15 @@ export const HOME = {
 };
 
 /** Recreation of the BEN TV iPhone home screen (logical 402×874). */
-export const HomeScreen: React.FC<{f: number; accent: string; reveal?: number; hideResume?: boolean; hideLive?: boolean}> = ({f, accent, reveal = 1, hideResume = false, hideLive = false}) => {
-  const bgTop = mixColor('#151a63', accent, 0.12);
-  const bgBot = mixColor('#090b2e', accent, 0.06);
+export const HomeScreen: React.FC<{f: number; theme: Theme; reveal?: number; hideResume?: boolean; hideLive?: boolean}> = ({f, theme, reveal = 1, hideResume = false, hideLive = false}) => {
+  const accent = theme.accent;
+  const {bgTop, bgBot} = theme;
+  const tg = (c: string) => `linear-gradient(135deg, ${c}, ${mixColor(c, '#000000', 0.22)})`;
   const tiles = [
-    {label: 'TV en direct', icon: 'tv', c: 'linear-gradient(135deg,#2a7bff,#1d4fe0)', n: '8 225', ...HOME.liveTile},
-    {label: 'Films', icon: 'film', c: 'linear-gradient(135deg,#7b3dff,#5b21e6)', n: '52 800', x: 204, y: 348, w: 184, h: 92},
-    {label: 'Séries', icon: 'series', c: 'linear-gradient(135deg,#e43ee0,#b81fc6)', n: '9 400', x: 14, y: 448, w: 184, h: 92},
-    {label: 'Favoris', icon: 'star', c: 'linear-gradient(135deg,#ff7a2e,#ff3d6e)', n: '', x: 204, y: 448, w: 184, h: 92},
+    {label: 'TV en direct', icon: 'tv', c: tg(theme.tiles[0]), n: '8 225', ...HOME.liveTile},
+    {label: 'Films', icon: 'film', c: tg(theme.tiles[1]), n: '52 800', x: 204, y: 348, w: 184, h: 92},
+    {label: 'Séries', icon: 'series', c: tg(theme.tiles[2]), n: '9 400', x: 14, y: 448, w: 184, h: 92},
+    {label: 'Favoris', icon: 'star', c: tg(theme.tiles[3]), n: '', x: 204, y: 448, w: 184, h: 92},
   ];
   const r = (i: number) => Math.max(0, Math.min(1, reveal * 6 - i));
   const item = (i: number): React.CSSProperties => ({opacity: r(i), transform: `translateY(${(1 - r(i)) * 14}px)`});
@@ -262,9 +264,9 @@ export const HomeScreen: React.FC<{f: number; accent: string; reveal?: number; h
         <TabBar sel={0} accent={accent} />
       </div>
       {/* banner */}
-      <div style={{position: 'absolute', left: 14, top: 168, width: 374, height: 132, borderRadius: 20, overflow: 'hidden', background: `linear-gradient(120deg, ${mixColor('#1b2380', accent, 0.25)}, #0d1048)`, ...item(2)}}>
+      <div style={{position: 'absolute', left: 14, top: 168, width: 374, height: 132, borderRadius: 20, overflow: 'hidden', background: `linear-gradient(120deg, ${mixColor(bgTop, accent, 0.3)}, ${mixColor(bgBot, '#000000', 0.1)})`, ...item(2)}}>
         {Array.from({length: 13}).map((_, i) => {
-          const c = mixColor(mixColor('#3fa9ff', '#ff4fa3', i / 12), accent, 0.35);
+          const c = mixColor(mixColor(theme.tiles[0], theme.tiles[3], i / 12), accent, 0.25);
           const h = 0.6 + 0.4 * Math.abs(Math.sin(f / 40 + i * 0.6));
           return <div key={i} style={{position: 'absolute', left: 150 + i * 14, top: 66 - 56 * h, width: 3, height: 112 * h, borderRadius: 3, background: `linear-gradient(180deg, transparent, ${c}, transparent)`, boxShadow: `0 0 10px ${c}`}} />;
         })}

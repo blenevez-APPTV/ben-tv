@@ -1,6 +1,8 @@
 # BEN TV — film publicitaire cinématique (Remotion)
 
-Composition **`BenTVCinematicPromo`** · 1080 × 1920 (9:16) · 60 fps · 1260 frames = 21 s · son stéréo 48 kHz.
+Composition **`BenTVCinematicPromo`** · 1080 × 1920 (9:16) · 60 fps · 1800 frames = **30 s** · son stéréo 48 kHz.
+
+La chorégraphie est écrite sur une grille de 1440 frames (`src/timeline.ts`) et jouée à `SPEED = 0.8` : changer `SPEED` ralentit ou accélère tout le film, son compris (`sound-events.json` → `speed`).
 
 Rendu final : [`out/ben-tv-promo.mp4`](out/ben-tv-promo.mp4)
 
@@ -36,12 +38,12 @@ public/assets/…          ← logo, captures, polices (voir public/assets/READM
 
 | Temps | Scène | Ce qui se transforme |
 |---|---|---|
-| 0:00 – 0:02 | Intro | noir → point de lumière → le logo sort du flou (push-in) → « VOTRE TV. » monumental |
-| 0:02 – 0:05 | Live | les lettres se remplissent du flux ; la caméra plonge dans la hampe du T ; lecteur Live BEN TV (EN DIRECT, programme, progression, EPG, contrôles) |
-| 0:05 – 0:10 | Multi-écran | le lecteur se contracte et devient la 1ʳᵉ fenêtre ; 3 flux arrivent du fond ; grille 2×2 → 1 grande + 3 petites ; le focus/audio circule ; « POURQUOI / N'EN REGARDER / QU'UNE ? » en profondeur Z |
-| 0:10 – 0:14 | Films · Séries · Live | la fenêtre Nature grandit et devient l'affiche « L'Horizon d'Ambre » ; carrousel en profondeur ; FILMS → SÉRIES → LIVE |
-| 0:14 – 0:17 | Personnalisation | les affiches atterrissent dans l'accueil BEN TV ; « À VOUS / DE CHOISIR. » ; accent bleu → violet → rouge cinéma → or → BEN TV, l'éclairage ambiant suit |
-| 0:17 – 0:21 | Reveal | l'interface se contracte : c'est un iPhone ; iPad puis Apple TV en profondeur ; logo, « VOS CONTENUS. VOTRE TV. », App Store ; fondu au noir |
+| 0:00 – 0:03 | Intro | noir → point de lumière → le logo sort du flou (push-in) → « VOTRE TV. » monumental |
+| 0:03 – 0:07 | Live | les lettres se remplissent du flux ; la caméra plonge dans la hampe du T ; lecteur Live BEN TV (EN DIRECT, programme, progression, EPG, contrôles) |
+| 0:07 – 0:13 | Multi-écran | le lecteur devient la 1ʳᵉ fenêtre ; 3 flux arrivent du fond ; grille 2×2 → 1 grande + 3 petites ; le focus/audio circule ; « POURQUOI / N'EN REGARDER / QU'UNE ? » en profondeur Z |
+| 0:13 – 0:18 | Films · Séries · Live | la fenêtre Nature devient l'affiche « L'Horizon d'Ambre » ; carrousel en profondeur ; FILMS → SÉRIES → LIVE |
+| 0:18 – 0:24 | Thèmes | les affiches atterrissent dans l'accueil BEN TV ; « À VOUS / DE CHOISIR. » ; le sélecteur « 20 THÈMES » (cartes de l'écran Thème de l'app) passe Océan → Violet → Rouge cinéma → Noir et or → Bleu nuit : tuiles, fond, accent et lumière ambiante changent réellement |
+| 0:24 – 0:30 | Reveal | l'interface se contracte : c'est un iPhone ; iPad puis Apple TV en profondeur ; logo, « VOS CONTENUS. VOTRE TV. », App Store ; plan final tenu ~2 s ; fondu au noir |
 
 ## Contenus
 
