@@ -104,6 +104,7 @@
   #fonctions .card:nth-child(2n) { animation-delay:-1.3s; } #fonctions .card:nth-child(3n) { animation-delay:-2.6s; } #fonctions .card:nth-child(4n) { animation-delay:-3.9s; }
   #fonctions .card:hover { box-shadow:0 0 40px rgba(255,79,163,.35); animation-duration:2s; }
   @keyframes neon { to { --ang:360deg; } }
+  .pubvid { display:block; width:min(360px,86vw); height:auto; aspect-ratio:9/16; margin:0 auto; border-radius:26px; background:#000; box-shadow:0 30px 80px rgba(120,60,255,.35); }
   .reveal { opacity:0; transform:translateY(40px) scale(.97); transition:opacity .8s, transform .8s cubic-bezier(.2,.7,.2,1); }
   .reveal.vu { opacity:1; transform:none; }
 
@@ -280,6 +281,21 @@
     </div>
   </div>
 </div>
+
+<section id="pub">
+  <div class="wrap">
+    <h2 class="title reveal" data-t="vTitle">Ben TV en 25 secondes</h2>
+    <video class="pubvid reveal" src="video/ben-tv-pub-25s.mp4" poster="video/ben-tv-pub-25s.jpg" controls playsinline preload="none" width="720" height="1280" aria-label="Publicité Ben TV (25 secondes)"></video>
+    <div class="badges reveal" style="justify-content:center;margin-top:28px">
+        <a class="badge" href="https://apps.apple.com/us/app/ben-tv/id6834144206" data-goatcounter-click="telechargement-apple" data-ta="aria-label:aApp" aria-label="Télécharger dans l'App Store">
+          <svg><use href="#apple"/></svg><span><small data-t="bApp">Télécharger dans l'</small><b>App Store</b></span></a>
+        <a class="badge" href="https://go.aftvnews.com/1960385" data-goatcounter-click="telechargement-android" data-ta="aria-label:aAnd" aria-label="Disponible sur Android">
+          <svg><use href="#android"/></svg><span><small data-t="bAnd">Disponible aussi sur</small><b>Android</b></span></a>
+        <a class="badge" href="https://www.dropbox.com/scl/fi/fwsq0okd6bqlzklbcfebw/Ben-TV-Setup.exe?rlkey=4qy8rkld8zl36kuprn8g1kz1v&amp;dl=1" data-goatcounter-click="telechargement-pc" data-ta="aria-label:aPc" aria-label="Télécharger pour PC Windows">
+          <svg><use href="#windows"/></svg><span><small data-t="bFor">Télécharger pour</small><b>PC Windows</b></span></a>
+      </div>
+  </div>
+</section>
 
 <section id="fonctions">
   <div class="wrap">
