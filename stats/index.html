@@ -89,7 +89,7 @@
   <div id="contenu">
   <section class="tuiles">
     <div class="carte tuile"><div class="lib">Visiteurs</div><div class="val" id="t-vis"></div><div class="sous" id="t-vis-s"></div></div>
-    <div class="carte tuile"><div class="lib">Téléchargements</div><div class="val" id="t-tel"></div><div class="sous">clics sur « Télécharger »</div></div>
+    <div class="carte tuile"><div class="lib">Installations</div><div class="val" id="t-ins"></div><div class="sous" id="t-ins-s"></div></div>
     <div class="carte tuile"><div class="lib">Pays</div><div class="val" id="t-pays"></div><div class="sous" id="t-pays-s"></div></div>
     <div class="carte tuile"><div class="lib">Meilleur jour</div><div class="val" id="t-best"></div><div class="sous" id="t-best-s"></div></div>
   </section>
@@ -101,13 +101,13 @@
   </section>
 
   <div class="deux">
-    <section class="carte"><h2>Téléchargements par appli</h2><div id="tel"></div></section>
+    <section class="carte"><h2>Installations (Android et PC)</h2><div id="ins"></div><p class="det" style="margin:.6em 0 0;color:var(--texte-3)">Chaque appareil qui ouvre la version 1.0.8 (ou plus récente) se signale une seule fois, sans rien envoyer sur la personne. Les appareils restés sur une ancienne version ne sont pas comptés.</p><h2 style="margin-top:1.2em">Clics « Télécharger » sur le site</h2><div id="tel"></div></section>
     <section class="carte"><h2>Pays des visiteurs</h2><div id="pays"></div></section>
   </div>
   <div class="deux">
     <section class="carte"><h2>Pages visitées</h2><div id="pages"></div></section>
     <section class="carte"><h2>Bon à savoir</h2>
-      <p style="margin:0;color:var(--texte-2)">Un visiteur qui revient plusieurs fois le même jour compte une fois. Les personnes avec un bloqueur de publicité et celles qui tapent le code Downloader directement sur leur télé ne sont pas comptées. « App Store » compte les clics vers la fiche, pas les installations (voir App Store Connect).</p>
+      <p style="margin:0;color:var(--texte-2)">Un visiteur qui revient plusieurs fois le même jour compte une fois. Les personnes avec un bloqueur de publicité et celles qui tapent le code Downloader directement sur leur télé ne sont pas comptées. « App Store » compte les clics vers la fiche, pas les installations : pour l’iPhone, l’iPad et l’Apple TV, le vrai nombre est dans <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect → Analytics</a> (Apple ne le donne pas à une page web).</p>
     </section>
   </div>
   <p class="note" id="note">Pour mettre à jour les chiffres : double-cliquez « Statistiques du site » dans le dossier BEN TV. Données : ben-tv.goatcounter.com</p>
@@ -123,6 +123,11 @@ const APPLIS = {
   'telechargement-android': ['🤖', 'Android, Fire TV', 'code Downloader'],
   'telechargement-pc': ['💻', 'PC Windows', 'installeur'],
   'telechargement-famille-iphone': ['👪', 'iPhone famille', 'page famille'],
+};
+// Envoyés par l'appli au premier lancement (BenApp.kt / App.xaml.cs), pas par le site.
+const INSTALLS = {
+  'installation-android': ['🤖', 'Android, Fire TV', 'appli ouverte'],
+  'installation-pc': ['💻', 'PC Windows', 'appli ouverte'],
 };
 const PAGES = { '/ben-tv/': 'Accueil', '/ben-tv/famille/': 'Page famille', '/ben-tv/confidentialite.html': 'Confidentialité' };
 const $ = id => document.getElementById(id);
@@ -148,13 +153,15 @@ function parJour(liste, debut, nbJours) {
 function afficher(p) {
   document.querySelectorAll('.periodes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
   const P = D[p], jours = JOURS[p];
-  const visites = somme(P.pages.map(h => h.count)), tel = somme(P.clics.map(h => h.count));
+  const visites = somme(P.pages.map(h => h.count));
+  const ins = somme(P.clics.filter(h => INSTALLS[h.path]).map(h => h.count));
   const jj = parJour(P.pages, P.debut, jours);
   const best = jj.reduce((a, b) => b.n > a.n ? b : a, jj[0]);
 
   $('t-vis').textContent = nf.format(visites);
   $('t-vis-s').textContent = `soit ${nf.format(Math.round(visites / jours * 10) / 10)} par jour en moyenne`;
-  $('t-tel').textContent = nf.format(tel);
+  $('t-ins').textContent = nf.format(ins);
+  $('t-ins-s').textContent = 'Android et PC (iPhone : App Store Connect)';
   const lp = P.pays.filter(x => x.id);
   $('t-pays').textContent = nf.format(lp.length);
   $('t-pays-s').textContent = lp.length ? `en tête : ${pays(lp[0].id)}` : '—';
@@ -171,15 +178,19 @@ function afficher(p) {
   $('titre-graph').textContent = p === '12m' ? 'Visiteurs par mois' : 'Visiteurs par jour';
   dessiner(barres);
 
-  // Téléchargements par appli (toujours les 4, même à zéro)
-  const clics = Object.keys(APPLIS).map(k => P.clics.find(c => c.path === k) || { path: k, count: 0, pays: [] });
-  const maxT = Math.max(1, ...clics.map(c => c.count));
-  $('tel').innerHTML = clics.map(c => {
-    const [ico, nom, via] = APPLIS[c.path];
-    const det = (c.pays || []).slice(0, 4).map(x => `<span>${drap(x.id, 'drap')}${esc(pays(x.id))} ${nf.format(x.count)}</span>`).join('');
-    return `<div class="ligne"><span class="ico">${ico}</span><span class="nom">${nom} <span style="color:var(--texte-3);font-weight:400">· ${via}</span></span><span class="nb">${nf.format(c.count)}</span>
-      <span class="jauge"><i style="width:${c.count / maxT * 100}%"></i></span>${det ? `<span class="det">${det}</span>` : ''}</div>`;
-  }).join('');
+  // Installations et clics par appli (toujours toutes les lignes, même à zéro)
+  const lignes = (noms, id) => {
+    const liste = Object.keys(noms).map(k => P.clics.find(c => c.path === k) || { path: k, count: 0, pays: [] });
+    const maxT = Math.max(1, ...liste.map(c => c.count));
+    $(id).innerHTML = liste.map(c => {
+      const [ico, nom, via] = noms[c.path];
+      const det = (c.pays || []).slice(0, 4).map(x => `<span>${drap(x.id, 'drap')}${esc(pays(x.id))} ${nf.format(x.count)}</span>`).join('');
+      return `<div class="ligne"><span class="ico">${ico}</span><span class="nom">${nom} <span style="color:var(--texte-3);font-weight:400">· ${via}</span></span><span class="nb">${nf.format(c.count)}</span>
+        <span class="jauge"><i style="width:${c.count / maxT * 100}%"></i></span>${det ? `<span class="det">${det}</span>` : ''}</div>`;
+    }).join('');
+  };
+  lignes(INSTALLS, 'ins');
+  lignes(APPLIS, 'tel');
 
   // Pays
   const maxP = Math.max(1, ...P.pays.map(x => x.count));
