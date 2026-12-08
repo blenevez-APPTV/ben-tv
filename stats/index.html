@@ -247,12 +247,15 @@ if (location.hash.startsWith('#cle=')) {
 }
 const pause = ms => new Promise(r => setTimeout(r, ms));
 async function api(chemin, params) {
-  for (let i = 0; i < 4; i++) {
-    const r = await fetch(`https://ben-tv.goatcounter.com/api/v0/${chemin}?${new URLSearchParams(params)}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem(CLE) } });
-    if (r.status === 429) { await pause(1500); continue; }
+  for (let i = 0; i < 6; i++) {
+    let r;
+    // Trop d'appels d'un coup : GoatCounter freine parfois sans l'en-tête CORS, le navigateur dit alors « Failed to fetch ».
+    try { r = await fetch(`https://ben-tv.goatcounter.com/api/v0/${chemin}?${new URLSearchParams(params)}`, { headers: { Authorization: 'Bearer ' + localStorage.getItem(CLE) } }); }
+    catch (e) { if (i === 5) throw e; await pause(2000); continue; }
+    if (r.status === 429) { await pause(2000); continue; }
     if (r.status === 401 || r.status === 403) { localStorage.removeItem(CLE); history.replaceState(null, '', location.pathname); throw new Error('cle'); }
     if (!r.ok) throw new Error('erreur ' + r.status);
-    await pause(260); // l'API accepte ~4 appels par seconde
+    await pause(400); // l'API accepte ~4 appels par seconde : on reste en dessous
     return r.json();
   }
   throw new Error('trop d’appels, réessayez dans une minute');
