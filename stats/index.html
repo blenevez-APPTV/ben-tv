@@ -311,6 +311,18 @@ if (D.maj) {  // page fabriquée sur le PC par statistiques.py
 } else {
   $('actu').hidden = false;
   $('actu').onclick = () => { for (const k in JOURS) delete D[k]; montrer(courant); };
+  // Actualisation automatique : toutes les 5 minutes tant que la page est à l'écran, et dès qu'on y revient
+  // (téléphone rallumé, onglet repris) si les chiffres ont plus d'une minute. Les anciens chiffres restent affichés pendant le chargement.
+  let dernier = Date.now(), enCours = false;
+  const rafraichir = async () => {
+    if (enCours || document.hidden || !$('cle').hidden || !localStorage.getItem(CLE)) return;
+    enCours = true;
+    const p = courant;
+    if (await charger(p)) { dernier = Date.now(); for (const k in JOURS) if (k !== p) delete D[k]; if (p === courant) afficher(p); }
+    enCours = false;
+  };
+  setInterval(rafraichir, 5 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - dernier > 60e3) rafraichir(); });
   $('note').innerHTML = 'Page privée : sans la clé, elle n’affiche rien. <a href="#" id="oubli">Oublier la clé sur cet appareil</a>';
   $('oubli').onclick = e => { e.preventDefault(); localStorage.removeItem(CLE); location.replace(location.pathname); };
   localStorage.getItem(CLE) ? montrer(courant) : demanderCle();
