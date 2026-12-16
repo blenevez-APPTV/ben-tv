@@ -105,6 +105,9 @@
   #fonctions .card:hover { box-shadow:0 0 40px rgba(255,79,163,.35); animation-duration:2s; }
   @keyframes neon { to { --ang:360deg; } }
   .pubvid { display:block; width:min(360px,86vw); height:auto; aspect-ratio:9/16; margin:0 auto; border-radius:26px; background:#000; box-shadow:0 30px 80px rgba(120,60,255,.35); }
+  /* Nouveautés : visuels qu'on fait défiler sur le côté. */
+  .neufs { display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x proximity; padding:8px max(16px,calc(50vw - 575px)) 24px; scrollbar-color:var(--a1) transparent; }
+  .neufs img { flex:none; width:min(270px,70vw); height:auto; border-radius:24px; scroll-snap-align:center; box-shadow:0 14px 34px rgba(123,92,255,.28); }
   .reveal { opacity:0; transform:translateY(40px) scale(.97); transition:opacity .8s, transform .8s cubic-bezier(.2,.7,.2,1); }
   .reveal.vu { opacity:1; transform:none; }
 
@@ -296,6 +299,21 @@
   </div>
 </div>
 
+<section id="nouveautes">
+  <h2 class="title reveal" id="nouveautesTitre" data-t="nTitle">Les <span class="grad">nouveautés</span></h2>
+  <div class="neufs" id="neufs" tabindex="0" role="region" aria-labelledby="nouveautesTitre">
+    <img src="img/n01-ecrans.jpg" alt="Un seul lecteur, tous vos écrans" width="600" height="1304" loading="lazy">
+    <img src="img/n02-reprise.jpg" alt="Commencez ici, finissez là-bas" width="600" height="1304" loading="lazy">
+    <img src="img/n03-cinema.jpg" alt="Votre salon devient un cinéma" width="600" height="1304" loading="lazy">
+    <img src="img/n04-scan.jpg" alt="Votre playlist en un scan" width="600" height="1304" loading="lazy">
+    <img src="img/n05-pip.jpg" alt="Votre film vous suit partout" width="600" height="1304" loading="lazy">
+    <img src="img/n06-widgets.jpg" alt="Votre télé en un geste" width="600" height="1304" loading="lazy">
+    <img src="img/n07-profils.jpg" alt="À chacun sa télé" width="600" height="1304" loading="lazy">
+    <img src="img/n08-bascule.jpg" alt="Une chaîne coupe ? Pas votre soirée." width="600" height="1304" loading="lazy">
+    <img src="img/n09-montheme.jpg" alt="Peignez votre télé" width="600" height="1304" loading="lazy">
+  </div>
+</section>
+
 <section id="pub">
   <div class="wrap">
     <h2 class="title reveal" data-t="vTitle">Ben TV en 25 secondes</h2>
@@ -326,6 +344,11 @@
       <div class="card reveal"><div class="ico">🔒</div><h3 data-t="c9h">Votre vie privée respectée</h3><p data-t="c9p">Pas de compte, pas de publicité, pas de pistage. Vos playlists et vos identifiants restent sur votre appareil.</p></div>
       <div class="card reveal"><div class="ico">🔲</div><h3 data-t="c10h">Multi-écran</h3><p data-t="c10p">Jusqu'à 4 chaînes en direct à la fois, en 3 dispositions.</p></div>
       <div class="card reveal"><div class="ico">🏷️</div><h3 data-t="c11h">Filtre par langue</h3><p data-t="c11p">Ne gardez que les catégories dans votre langue, d'une touche.</p></div>
+      <div class="card reveal"><div class="ico">🔄</div><h3 data-t="c12h">Reprise partagée</h3><p data-t="c12p">Commencez un film ou une série sur un appareil, continuez sur un autre à la maison (iPhone, iPad, Apple TV, Android, Fire TV). Se désactive dans Paramètres.</p></div>
+      <div class="card reveal"><div class="ico">📱</div><h3 data-t="c13h">Playlist avec le téléphone</h3><p data-t="c13p">Scannez le QR code affiché à l'écran : rien à taper à la télécommande.</p></div>
+      <div class="card reveal"><div class="ico">🍿</div><h3 data-t="c14h">Accueil Cinéma</h3><p data-t="c14p">Grande affiche et rangées de films, et recherche par acteur.</p></div>
+      <div class="card reveal"><div class="ico">🧩</div><h3 data-t="c15h">Widgets</h3><p data-t="c15p">La TV en direct, les films, les séries ou le guide en un geste, sur iPhone et iPad.</p></div>
+      <div class="card reveal"><div class="ico">⚡</div><h3 data-t="c16h">Toujours à jour</h3><p data-t="c16p">Bouton « Actualiser » avec progression, et playlist actualisée toute seule.</p></div>
     </div>
   </div>
 </section>
@@ -407,7 +430,7 @@
   </div>
 </footer>
 
-<script src="i18n.js?v=20261215"></script>
+<script src="i18n.js?v=20261216"></script>
 <script>
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -519,7 +542,8 @@
   const LANGS = { fr:'Français', en:'English', ar:'العربية', es:'Español', de:'Deutsch', it:'Italiano', pt:'Português', tr:'Türkçe', nl:'Nederlands', pl:'Polski', ru:'Русский' };
   const DEMO = '<code>https://blenevez-apptv.github.io/ben-tv/demo.m3u</code>', MAIL = '<a href="mailto:bentv.assistance@gmail.com">bentv.assistance@gmail.com</a>';
   const hint = document.getElementById('hint'), desc = document.querySelector('meta[name=description]'), sel = document.getElementById('lang');
-  const FR = { docTitle:document.title, docDesc:desc.content, hint:hint.textContent, hintTouch:'Touchez un onglet ou un écran pour le découvrir.', hero:textes };
+  const neufs = [...document.querySelectorAll('.neufs img')];
+  const FR = { docTitle:document.title, docDesc:desc.content, hint:hint.textContent, hintTouch:'Touchez un onglet ou un écran pour le découvrir.', hero:textes, neufs:neufs.map(i => i.alt) };
   document.querySelectorAll('[data-t]').forEach(e => FR[e.dataset.t] ??= e.innerHTML);
   document.querySelectorAll('[data-ta]').forEach(e => { const [a, k] = e.dataset.ta.split(':'); FR[k] ??= e.getAttribute(a); });
   let langActuelle = 'fr';
@@ -531,8 +555,9 @@
     document.title = d.docTitle; desc.content = d.docDesc;
     hint.textContent = matchMedia('(hover: none)').matches ? d.hintTouch : d.hint;
     const dossier = l === 'fr' ? 'img/' : `img/${l}/`;   // images de chaque langue : img/xx/ (visuels-site.ps1)
-    document.querySelectorAll('.mini, .face, .fond-cols img').forEach(i => i.src = i.getAttribute('src').replace(/img\/([a-z]{2}\/)?/, dossier));
+    document.querySelectorAll('.mini, .face, .fond-cols img, .neufs img').forEach(i => i.src = i.getAttribute('src').replace(/img\/([a-z]{2}\/)?/, dossier));
     minis.forEach(m => m.alt =document.querySelector(`[data-t="tab_${m.dataset.k}"]`).textContent);
+    neufs.forEach((i, k) => i.alt = d.neufs[k]);
     textes = d.hero;
     if (l !== langActuelle) { langActuelle = l; shown = null; texte(ordre[courant]); }
     sel.value = l;
