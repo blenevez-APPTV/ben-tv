@@ -105,9 +105,10 @@
   #fonctions .card:hover { box-shadow:0 0 40px rgba(255,79,163,.35); animation-duration:2s; }
   @keyframes neon { to { --ang:360deg; } }
   .pubvid { display:block; width:min(360px,86vw); height:auto; aspect-ratio:9/16; margin:0 auto; border-radius:26px; background:#000; box-shadow:0 30px 80px rgba(120,60,255,.35); }
-  /* Nouveautés : visuels qu'on fait défiler sur le côté. */
-  .neufs { display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x proximity; padding:8px max(16px,calc(50vw - 575px)) 24px; scrollbar-color:var(--a1) transparent; }
-  .neufs img { flex:none; width:min(270px,70vw); height:auto; border-radius:24px; scroll-snap-align:center; box-shadow:0 14px 34px rgba(123,92,255,.28); }
+  /* Nouveautés : carrousel en relief qui tourne tout seul (places des visuels : voir le script). */
+  .neufs { --w:min(270px,60vw); position:relative; height:calc(var(--w) * 2.174 + 60px); overflow:hidden; perspective:1200px; border-radius:24px; }
+  .neufs img { position:absolute; top:24px; left:calc(50% - var(--w) / 2); width:var(--w); height:auto; border-radius:24px; cursor:pointer; box-shadow:0 14px 34px rgba(123,92,255,.28);
+    transition:transform .8s cubic-bezier(.22,.8,.25,1), opacity .6s; }
   .reveal { opacity:0; transform:translateY(40px) scale(.97); transition:opacity .8s, transform .8s cubic-bezier(.2,.7,.2,1); }
   .reveal.vu { opacity:1; transform:none; }
 
@@ -228,7 +229,7 @@
     #fonctions .card:hover { animation-duration:5s; }
   }
   @media (prefers-reduced-motion:reduce) {
-    .mini, .orb, .icon, .hero .anim, .fond-cols .col, #fonctions .card, .hero .badge::before, nav a { animation:none; } .card3d { transition:none; } .reveal { opacity:1; transform:none; }
+    .mini, .orb, .icon, .hero .anim, .fond-cols .col, #fonctions .card, .hero .badge::before, nav a { animation:none; } .card3d, .neufs img { transition:none; } .reveal { opacity:1; transform:none; }
     .etiq, .autour .tab { animation:none; } html { scroll-behavior:auto; }
   }
 </style>
@@ -538,6 +539,27 @@
     if (!calme && visible.get(hero) !== false) requestAnimationFrame(nuage); }
   relancer.set(hero, () => requestAnimationFrame(nuage)); visible.set(hero, true); vue.observe(hero); nuage();
 
+  // Nouveautés : le carrousel avance toutes les 3 s quand il est à l'écran ; arrêt sous la souris ou au clavier.
+  // Toucher un visuel de côté l'amène devant, toucher celui du centre arrête ou relance.
+  const boite = document.getElementById('neufs'), cartes = [...boite.children], nbC = cartes.length;
+  let devant = 0, arret = calme, survol = false, minuteurC;
+  function placerCartes() {
+    const sens = document.documentElement.dir === 'rtl' ? -1 : 1;
+    cartes.forEach((c, k) => {
+      const d = ((k - devant + nbC + 4) % nbC - 4) * sens, p = Math.abs(d);
+      c.style.transform = `translateX(${d * 68}%) translateZ(${-p * 130}px) rotateY(${-Math.sign(d) * 32}deg)`;
+      c.style.zIndex = nbC - p; c.style.opacity = p > 2 ? 0 : 1 - p * .25; c.style.pointerEvents = p > 2 ? 'none' : '';
+      c.ariaHidden = p ? 'true' : null;
+    });
+  }
+  function amener(k) { devant = (k + nbC) % nbC; placerCartes(); clearInterval(minuteurC);
+    minuteurC = setInterval(() => { if (!arret && !survol && visible.get(boite) && !boite.matches(':focus-visible')) amener(devant + 1); }, 3000); }
+  cartes.forEach((c, k) => c.addEventListener('click', () => { if (k === devant) arret = !arret; amener(k); }));
+  boite.addEventListener('pointerenter', e => survol = e.pointerType === 'mouse'); boite.addEventListener('pointerleave', () => survol = false);
+  boite.addEventListener('keydown', e => { const pas = { ArrowRight:1, ArrowLeft:-1 }[e.key];
+    if (pas) { e.preventDefault(); amener(devant + (document.documentElement.dir === 'rtl' ? -pas : pas)); } });
+  vue.observe(boite); amener(0);
+
   // Langues : les 10 de l'appli. Par défaut ?lang=xx, puis le dernier choix, puis la langue de l'appareil, sinon le français.
   const LANGS = { fr:'Français', en:'English', ar:'العربية', es:'Español', de:'Deutsch', it:'Italiano', pt:'Português', tr:'Türkçe', nl:'Nederlands', pl:'Polski', ru:'Русский' };
   const DEMO = '<code>https://blenevez-apptv.github.io/ben-tv/demo.m3u</code>', MAIL = '<a href="mailto:bentv.assistance@gmail.com">bentv.assistance@gmail.com</a>';
@@ -557,7 +579,7 @@
     const dossier = l === 'fr' ? 'img/' : `img/${l}/`;   // images de chaque langue : img/xx/ (visuels-site.ps1)
     document.querySelectorAll('.mini, .face, .fond-cols img, .neufs img').forEach(i => i.src = i.getAttribute('src').replace(/img\/([a-z]{2}\/)?/, dossier));
     minis.forEach(m => m.alt =document.querySelector(`[data-t="tab_${m.dataset.k}"]`).textContent);
-    neufs.forEach((i, k) => i.alt = d.neufs[k]);
+    neufs.forEach((i, k) => i.alt = d.neufs[k]); placerCartes();
     textes = d.hero;
     if (l !== langActuelle) { langActuelle = l; shown = null; texte(ordre[courant]); }
     sel.value = l;
